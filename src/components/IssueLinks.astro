@@ -1,0 +1,13 @@
+---
+import { issues, newIssue } from '../issues';
+---
+
+<nav aria-label="GitHub issues" class="print:hidden">
+  <a href={newIssue}>Report an issue</a>
+  <a href={issues}>Browse issues</a>
+</nav>
+
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+  a { color: var(--sl-color-text-accent); text-underline-offset: .2em; }
+</style>

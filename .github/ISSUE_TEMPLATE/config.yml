@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/skick1234/FikaPlugins/security/advisories/new
+    about: Use a private report for security issues such as access to another player's private data.
+  - name: Read the plugin guides
+    url: https://fika-plugins.skick.xyz/
+    about: Check setup instructions, commands, permissions and troubleshooting.

@@ -1,0 +1,30 @@
+name: Label issues by plugin
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            const plugins = new Set(['FikaAnalytics', 'FikaAdmin', 'FikaLeaderboards', 'FikaMerchant']);
+            const selection = body => body?.trimStart().match(/^### Plugin\s*\n([^\r\n]+)/)?.[1].trim();
+            const { issue, changes } = context.payload;
+            const current = selection(issue.body);
+            const previous = selection(changes?.body?.from);
+            if (previous === current) return;
+
+            const target = { ...context.repo, issue_number: issue.number };
+            if (plugins.has(current)) {
+              await github.rest.issues.addLabels({ ...target, labels: [current] });
+            }
+            if (plugins.has(previous) && issue.labels.some(label => label.name === previous)) {
+              await github.rest.issues.removeLabel({ ...target, name: previous });
+            }

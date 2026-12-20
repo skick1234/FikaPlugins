@@ -1,0 +1,35 @@
+name: Suggest a feature
+description: Describe a problem that a new feature could solve.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues](https://github.com/skick1234/FikaPlugins/issues?q=is%3Aissue) first.
+        This report is public. Remove passwords, keys, IPs and player data. [Report vulnerabilities privately](https://github.com/skick1234/FikaPlugins/security/advisories/new).
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options:
+        - FikaAnalytics
+        - FikaAdmin
+        - FikaLeaderboards
+        - FikaMerchant
+        - Multiple plugins or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do?
+      placeholder: |-
+        Describe a real situation on your server and what makes it difficult today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could the plugin help? (optional)
+      placeholder: |-
+        Give an example command, setting or change to the interface.

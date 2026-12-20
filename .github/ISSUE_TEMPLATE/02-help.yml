@@ -1,0 +1,35 @@
+name: Get help
+description: Ask about setup, permissions, commands or compatibility.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues](https://github.com/skick1234/FikaPlugins/issues?q=is%3Aissue) first.
+        This report is public. Remove passwords, keys, IPs and player data. [Report vulnerabilities privately](https://github.com/skick1234/FikaPlugins/security/advisories/new).
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options:
+        - FikaAnalytics
+        - FikaAdmin
+        - FikaLeaderboards
+        - FikaMerchant
+        - Multiple plugins or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: What are you trying to do?
+      placeholder: |-
+        Describe where you got stuck and what you already tried.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Plugin and server versions (if installed)
+      placeholder: |-
+        Plugin version, server software and Minecraft version, Java version

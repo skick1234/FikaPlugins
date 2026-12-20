@@ -1,0 +1,52 @@
+name: Report a bug
+description: Something crashed, stopped working or gave the wrong result.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues](https://github.com/skick1234/FikaPlugins/issues?q=is%3Aissue) first.
+        This report is public. Remove passwords, keys, IPs and player data. [Report vulnerabilities privately](https://github.com/skick1234/FikaPlugins/security/advisories/new).
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options:
+        - FikaAnalytics
+        - FikaAdmin
+        - FikaLeaderboards
+        - FikaMerchant
+        - Multiple plugins or unsure
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Plugin and server versions
+      placeholder: |-
+        Plugin version, server software and Minecraft version, Java version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      placeholder: |-
+        1. Run this command or open this page…
+        2. Select…
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      placeholder: |-
+        What did you expect? What did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant error or screenshot (optional)
+      placeholder: |-
+        Paste only the relevant log lines or attach a cropped screenshot.

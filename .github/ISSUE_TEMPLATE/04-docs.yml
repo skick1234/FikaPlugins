@@ -1,0 +1,37 @@
+name: Report a documentation problem
+description: Tell us about missing steps, unclear instructions or broken links.
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues](https://github.com/skick1234/FikaPlugins/issues?q=is%3Aissue) first.
+        This report is public. Remove passwords, keys, IPs and player data. [Report vulnerabilities privately](https://github.com/skick1234/FikaPlugins/security/advisories/new).
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options:
+        - FikaAnalytics
+        - FikaAdmin
+        - FikaLeaderboards
+        - FikaMerchant
+        - Multiple plugins or unsure
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Guide URL or topic
+      placeholder: |-
+        Paste the link or name the topic you could not find.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What needs to change?
+      placeholder: |-
+        Which step is missing or incorrect? Include a correction if you know it.
+    validations:
+      required: true
