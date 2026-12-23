@@ -52,7 +52,7 @@ Run `/fikaanalytics reload`. Keep a player online through a sampling cycle, 60 s
 ## Send alerts to Discord
 
 1. Create a webhook in a private Discord channel. Store its URL in `alerts.discord-webhook-url` in `config.yml`. Keep this URL out of screenshots and support requests.
-2. Set `alerts.enabled: true`. Keep `alerts.reports: [daily, weekly]` for both reports or use `[]` for alerts only. Set `alerts.report-hour` in the alert time zone. An empty `alerts.timezone` uses the server's configured time zone.
+2. Set `alerts.enabled: true`. Keep `alerts.reports: [daily, weekly]` for both reports or use `[]` for alerts only. Set `alerts.report-hour` in the alert time zone. An empty `alerts.timezone` uses the server's configured time zone. Messages are in English unless you set `alerts.language: vi`.
 3. Run `/fikaanalytics reload` and check the `Alerts` line in `/fikaanalytics status`. The first start initializes the schedule without sending old reports.
 
 By default, TPS below 18 for 30 seconds opens an alert. A continuous minute of recovery closes it. Quiet hours such as `"23-7"` hold messages until 07:00. On a shared database, one node sends for the workspace. Use the same settings on all eligible senders. If Discord rejects a revoked webhook, replace the URL and reload.

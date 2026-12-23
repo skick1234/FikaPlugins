@@ -67,6 +67,23 @@ merchants:
 
 Run `/merchant reload`. A validation error or a change to `npc.backend` or `storage.h2-file` rejects the **entire reload**. Revert the restart-only changes before retrying, or restart the server. Back up the plugin folder with the server stopped before moving the H2 database.
 
+## Change the language
+
+Set `language: vi` in `plugins/FikaMerchant/config.yml` and run `/merchant reload` to show menus, messages and NPC labels in Vietnamese. The default is `en`. Permits and shop names that already exist keep their text.
+
+If you update from a version without this setting, FikaMerchant switches to English. Add `language: vi` before updating to keep Vietnamese.
+
+## Limit sales history
+
+FikaMerchant deletes individual sales after 90 days. It first checks one minute after startup, then every 24 hours. Shop order counts and revenue totals stay.
+
+```yaml
+storage:
+  trade-log-days: 90
+```
+
+Choose 0 to 3650 days. Set `0` **before updating** to keep every sale. Deleted sales cannot be recovered without a backup.
+
 ## Resolve common issues
 
 - **Placement fails.** Check the player's limit, permit and [land protection](../integrations/). Test with a regular player because admins bypass protection checks.

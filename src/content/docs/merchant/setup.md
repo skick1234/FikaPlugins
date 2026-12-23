@@ -4,7 +4,7 @@ description: Install FikaMerchant, open a player shop, stock a bundle and verify
 sidebar: { order: 1 }
 ---
 
-FikaMerchant lets players sell items from NPC shops, even while the owner is offline. In-game menus and messages are in Vietnamese.
+FikaMerchant lets players sell items from NPC shops, even while the owner is offline. In-game menus and messages are in English. For Vietnamese, [change the language](../commands/#change-the-language).
 
 ## Install the plugin
 

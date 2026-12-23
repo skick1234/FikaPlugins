@@ -13,7 +13,7 @@ The default `[vault]` uses the economy provider registered with Vault or VaultUn
 ```yaml
 economy:
   currencies: [vault, playerpoints, "coinsengine:gems"]
-  currency-symbol: "Xu"
+  currency-symbol: "Coins"
   whole-numbers: true
 ```
 
@@ -47,7 +47,7 @@ FancyNpcs and Citizens support player skins, poses and turning toward visitors. 
 
 All four default to `true`. Servers that handle shop removal in a rental plugin can turn off `reclaim-unclaimed` independently. Admins bypass the placement checks.
 
-To block sales, add material names to `items.blacklist-materials` and persistent item data keys to `items.blacklist-pdc-keys`. Use a full key such as `example:bound` to target one plugin. A bare key such as `bound` matches any namespace. Owners can withdraw blocked items.
+To block sales, add material names to `items.blacklist-materials` and persistent item data keys to `items.blacklist-pdc-keys`. Use a full key such as `example:bound` to target one plugin. A bare key such as `bound` matches any namespace. Both lists also apply to items inside shulker boxes, bundles and other containers. Owners can withdraw blocked items.
 
 ## Publish map markers
 
@@ -72,7 +72,7 @@ Reports show buyer names and order prices. Secure the [FikaAnalytics dashboard](
 2. On each of those servers, set `analytics.enabled` to `true` in FikaMerchant and run `/merchant reload`.
 3. Refresh the dashboard and open **FikaMerchant** → **Merchant sales**. Select a server and a period of 24 hours, 7 days or 30 days.
 
-Check revenue by currency, the top ten item names by quantity and the latest 20 orders. If a server is missing, check its report setting and [network connection](../../analytics/network/).
+Check revenue by currency, the top ten item names by quantity and the latest 20 orders. Reports cover only the sales FikaMerchant [still keeps](../commands/#limit-sales-history). If a server is missing, check its report setting and [network connection](../../analytics/network/).
 
 ![A sample sales report showing separate totals for two currencies.](../../../assets/sales.png)
 
