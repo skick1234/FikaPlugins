@@ -1,0 +1,58 @@
+---
+title: Fika plugins for Minecraft servers
+description: Find out which Fika plugin you need, where to download it and which guide to open first.
+sidebar: { order: 0, label: Start here }
+---
+
+import { CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+Fika plugins run on Paper, Leaf and Folia 1.20.6 or later with Java 21 or later. FikaAnalytics also runs on Velocity 3.5.1 or later. Your data stays in a file on your server or in your own database.
+
+## Which plugin do you need?
+
+| You want to | Install |
+| --- | --- |
+| See who plays, who comes back and what slows the server down | FikaAnalytics |
+| Give players public rankings and profiles | FikaAnalytics. FikaLeaderboards is inside the same JAR |
+| Rank players by Lands claims or ExcellentJobs levels | FikaAnalytics and FikaIntegrations |
+| Moderate players, use the console and roll back blocks from a browser | FikaAnalytics and FikaAdmin |
+| Let players run their own NPC shops | FikaMerchant. It works without the others |
+
+## Where to download
+
+[Version 1.0.0](releases/) is in preparation. The plugin and API JARs are not yet available for download.
+
+| Plugin | Download |
+| --- | --- |
+| FikaAnalytics, with FikaLeaderboards | Free from [GitHub releases](https://github.com/skick1234/FikaPlugins/releases) |
+| FikaIntegrations | Free from [GitHub releases](https://github.com/skick1234/FikaPlugins/releases), MIT licensed |
+| FikaMerchant | Free from [GitHub releases](https://github.com/skick1234/FikaPlugins/releases) |
+| FikaAdmin | Paid, from the marketplace where you buy it. It is not on GitHub |
+
+Download only from these places. Each GitHub release lists SHA-256 checksums in `SHA256SUMS`.
+
+## Install order
+
+<Steps>
+
+1. Install FikaAnalytics, set its time zone and a dashboard password, then check that your first session appears.
+2. Running several servers? Connect them to [one database](analytics/network/) before you collect data you want to keep.
+3. Add FikaIntegrations or FikaAdmin. Both need FikaAnalytics on the same server.
+4. Publish leaderboards when you know which statistics visitors may see.
+
+</Steps>
+
+FikaMerchant can go in at any point. When FikaAnalytics is present, it can add a sales report to the dashboard.
+
+## Guides
+
+<CardGrid>
+  <LinkCard title="FikaAnalytics" href="analytics/setup/" description="Install the dashboard and record your first session." />
+  <LinkCard title="FikaLeaderboards" href="leaderboards/setup/" description="Publish a playtime ranking on its own port." />
+  <LinkCard title="FikaIntegrations" href="integrations/setup/" description="Rank Lands claims and ExcellentJobs levels." />
+  <LinkCard title="FikaAdmin" href="admin/setup/" description="Connect moderation tools and activate the license." />
+  <LinkCard title="FikaMerchant" href="merchant/setup/" description="Open a player shop and make a test sale." />
+  <LinkCard title="Developer API" href="developers/" description="Build a Java addon, query a leaderboard or connect your backend." />
+</CardGrid>
+
+Something wrong or missing? [Report it on GitHub](https://github.com/skick1234/FikaPlugins/issues/new/choose). Remove passwords, keys, addresses and player data first.

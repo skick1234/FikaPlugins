@@ -1,64 +1,61 @@
 ---
-title: Ranking rules and privacy
-description: Choose what each board measures, set up seasons, design share cards and let players control their public profiles.
-sidebar:
-  order: 2
+title: Boards, seasons and places
+description: Choose what each board ranks, schedule seasons and rank cities or lands from other plugins.
+sidebar: { order: 2 }
 ---
 
-After [publishing your first board](../setup/), open **Operations** > **Leaderboards** in the private dashboard. The built-in boards cover playtime, PvP kills, mob kills and blocks broken.
+Select a server in the dashboard and open **Leaderboards**. New sites come with four hidden boards: playtime, PvP kills, mob kills and blocks broken.
 
-## Pick the right calculation
+![The Boards tab with four published boards.](../../../assets/leaderboards-settings.png)
 
-In **Boards**, choose **Edit** for an existing board or **Add board** for a new one. Choose a short URL slug carefully. You can change the display name later, but the slug stays fixed.
+## Add or edit a board
 
-| What you want to rank | Calculation | Example |
-| --- | --- | --- |
-| Activity over a period | Total for the period | Blocks broken this month |
-| Best day for a counter | Highest daily total | Most mob kills in a single day this week |
-| Most recent measurement | Last value in the period | A level recorded by another plugin |
-| Personal record | Highest value in the period | Best kill streak this season |
+Under **Boards**, select **Add board**, or **Edit** on an existing one.
 
-A player who breaks 20 blocks on Monday and 35 on Tuesday has a weekly total of 55 and a highest daily total of 35. Playtime excludes AFK time. Players with equal scores share a rank, so the next ranks can read 1, 2, 2, 4.
-
-Select **Period** and **Scope**, then enable **Publish this board** and save. Use **Sort order** to put your main board first. The public homepage opens the first visible board that supports the selected period.
-
-- Daily, weekly and monthly boundaries follow the workspace `timezone`. Weeks start on Monday. Changing the display timezone does not move the cutoff.
-- For seasonal rankings, add dates under **Seasons**. Seasons cannot overlap. Between seasons the board shows the latest completed season.
-- All-time rankings include the available history. Use **Every minute** for the main board or **Every 5 minutes** for less frequently viewed boards.
-
-### Other data sources
-
-A custom player metric appears in **Metric** after its provider sends data. Only publish stats you intend visitors to see. For example, a balance board makes player balances public.
-
-If an integration supplies cities or venues, select its place metric. These boards use the latest data from the integration. The editor hides calculation, period, format and refresh controls. Selecting a place opens its own profile.
-
-## Style the site and share cards
-
-In **Appearance**, set the display name, theme and accent color, then select **Save settings**. Upload a PNG, JPEG or WebP logo up to 256 KiB. Uploading or removing a logo takes effect immediately.
-
-In **Share cards**, save up to eight player templates with one to four stats each. Choose a **Default template** to show it first. For a board rank to appear, publish the board and enable the template's period.
-
-On a public profile, choose **Share card** and **Download PNG** to test the 1200 × 630 image. Discord link previews use a separate image. Set the public HTTPS origin in `leaderboards.public-web.public-url` to include the preview URL.
-
-## Protect player privacy
-
-Players with `fikaanalytics.command.privacy` can manage their own visibility in game.
-
-| Command | Effect |
+| You want to rank | Calculation |
 | --- | --- |
-| `/fikaanalytics privacy` | Check visibility. |
-| `/fikaanalytics privacy hide` | Hide the profile, rankings, skin and share cards. |
-| `/fikaanalytics privacy show` | Read the warning before opting back in. |
-| `/fikaanalytics privacy show confirm` | Confirm within 30 seconds of the previous command. |
+| Activity over a period, such as blocks broken this month | Total for the period |
+| The best single day | Highest daily total |
+| The current state, such as a level or balance | Last value in the period |
+| A personal record, such as the best kill streak | Highest value in the period |
 
-To keep a staff or test account off the site, enter its UUID under **Excluded players**. A player cannot override an administrator's exclusion. Hiding a player also hides places they own. Existing downloads and previews saved by other services can remain visible.
+**Metric** lists what the server recorded, including numbers from [other plugins](../../integrations/setup/) and [PlaceholderAPI](../../analytics/metrics/#import-numbers-from-other-plugins). A metric appears after its first value. Publish only what visitors may see. A balance board, for example, makes balances public.
 
-## Troubleshoot a board
+Then choose the periods, turn on **Publish this board** and save. Drag boards by their handle to set their order. Visitors land on the first one.
 
-| Symptom | What to check |
+If you change **URL slug**, old links to that board stop working.
+
+## How ranking works
+
+- Playtime excludes AFK time. All-time playtime also includes what Bukkit recorded before you installed the plugin.
+- Players with equal scores share a rank, so ranks can read 1, 2, 2, 4.
+- Days, weeks and months follow the time zone of the database. Weeks start on Monday. The time zone in the sidebar only changes how times are shown.
+- Boards refresh every minute or every five minutes. Use every minute for your main board.
+
+## Seasons
+
+Under **Seasons**, add a name, a start date and an end date. The end date is included. Seasons cannot overlap. Then turn on the season period in each board that should have one.
+
+Between two seasons, boards show the last completed season. You cannot change a season's ID later.
+
+## Places
+
+Plugins can send rankings of places, such as lands, nations or cities. Choose their metric in **Add board**. These boards show the latest values, so they have no calculation, period or refresh setting. Each place has its own profile page and share card.
+
+## Style
+
+Under **Appearance**, choose the name, light or dark theme, accent color and logo. A logo can be a PNG, JPEG or WebP. It changes as soon as you upload it. Other changes need **Save settings**.
+
+**Show player skins and avatars** is optional. With SkinsRestorer, players on offline-mode servers get their skins too. Without a skin, the page shows a default character.
+
+**Custom domain** does not set up DNS or HTTPS. See [open it to visitors](../setup/#open-it-to-visitors).
+
+## Fix a board
+
+| Symptom | Check |
 | --- | --- |
-| Board missing | Check that the site is enabled, the board is published and the selected server and period are in scope. |
-| No rows | Confirm the game server ID and choose a period with activity. Select **Refresh data** and wait for a new snapshot. |
-| Player missing after opting back in | Check the exclusion list and wait for the next refresh, normally up to five minutes. |
-| Default skins | Check **Show player skins and avatars** in Appearance. A failed skin request falls back to a default skin. |
-| Old results | A warning appears after 15 minutes. Run `/fikaanalytics status` and check database connectivity before requesting another refresh. |
+| The board is missing | The site and the board must both be on, and the board needs the selected period. |
+| The board is empty | Pick a period with activity, select **Refresh data** and wait a minute. |
+| The metric is not in the list | The other plugin has not sent a value yet, or its collection is off under **Integrations**. |
+| A place or player is missing | The player, or the owner of the place, may have hidden their profile. |
+| A warning says the data is old | Results are over 15 minutes old. Check the storage lines in `/fikaanalytics status`. |

@@ -1,41 +1,69 @@
 ---
-title: Metrics, placeholders and alerts
-description: Interpret player statistics, display numbers in game and send performance alerts and reports to Discord.
-sidebar: { order: 4 }
+title: Metrics and placeholders
+description: Read gameplay statistics, record balances and countries, show numbers in game and import values from other plugins.
+sidebar: { order: 5 }
 ---
 
-## Check a gameplay metric
+**Metrics** lists every number a server records. Search for one, filter by player, and export the result as CSV or JSON.
 
-On Paper, Leaf or Folia, break a few blocks, wait for the next write and open **Metrics**. Select that server and today's period. Find `blocks_broken` to check your activity. Other built-in counts include player kills, deaths and mob kills.
+A **counter** adds up over the period, such as blocks broken. A **gauge** is a value at a moment, such as a balance or ping. A **label** groups players, such as client brand or country.
 
-A **counter** adds increases over the selected period. A **gauge** records a value at a point in time. For example, a Vault balance can decrease or increase. Its change does not measure a player's income.
+## What is recorded
 
-- For active playtime, exclude AFK time. The default AFK threshold is 300 seconds. Use **Sessions** to check an individual visit.
-- To sample balances, install Vault and a compatible economy provider, enable `gameplay.vault-balances` in `config.yml`, then reload. Use this only if the provider reads balances from memory. Sampling runs every five minutes for online players. Keep balances private.
-- Velocity records network sessions, client protocol, client brand and ping. To investigate slow ticks, select a game server in **Performance**. A missing tick reading on a proxy is expected.
+Paper, Leaf and Folia record PvP and mob kills, deaths and their causes, blocks and ores, crafting, fishing, trades, experience, distance, advancements, and time by world, biome and game mode. They also record ping, kicks, refused logins and the use of eight common commands without arguments.
 
-## Display a number in game
+Velocity records sessions, ping, client brand and protocol version. Every platform records Java CPU use, free disk space and uptime.
 
-Install PlaceholderAPI 2.x on the game server, restart and run this in game with permission to use PlaceholderAPI.
+Some limits help you read the numbers:
+
+- Active playtime excludes AFK time. A player is AFK after 300 seconds without activity. Change `collector.afk-after-seconds` to a value from 60 to 3600.
+- Blocks broken and placed exclude Creative mode. Ores that a player placed and mined again still count.
+- Damage dealt covers melee only, because Minecraft does not count bows there.
+- Detailed breakdowns keep a fixed number of names. The rest appear as `other`.
+
+## Vault balances
+
+Install Vault and an economy plugin, then turn on **Collect Vault balances** under **Settings**, or set `gameplay.vault-balances: true` and reload. The plugin reads online players' balances every five minutes.
+
+Use it only if your economy plugin keeps balances in memory. Vault calls run on the game thread, so a plugin that reads a database there can stall a tick. After one read of 50 ms or more, FikaAnalytics stops and says so in `/fikaanalytics status`.
+
+A change in balance is not income. Transfers, taxes and resets change it too.
+
+## Player countries
+
+Turn on **Player countries** under **Settings**, or set `gameplay.geoip-enabled: true` and reload. The server looks up each address in a local database and stores only a two-letter country code. The address is not stored, logged or sent anywhere.
+
+The plugin downloads the DB-IP Country Lite database each month. To avoid the download, put your own `country.mmdb` of up to 32 MiB in the plugin folder first. Behind a proxy, turn this on at the proxy, or on a backend that receives real player addresses. VPN users show the VPN's country. [IP Geolocation by DB-IP](https://db-ip.com).
+
+## Show numbers in game
+
+Install PlaceholderAPI 2.x on the game server and restart. Test in game:
 
 ```text
 /papi parse me %fikaanalytics_online%
 ```
 
-Try these tokens in a scoreboard or menu after the first refresh.
-
-| Token | Result |
+| Placeholder | Result |
 | --- | --- |
-| `%fikaanalytics_session_seconds%` | Current session length in seconds |
+| `%fikaanalytics_online%` | Players online on this server |
+| `%fikaanalytics_afk%` | Whether the player is AFK |
+| `%fikaanalytics_session%` | Length of the current session, such as `1h 2m` |
+| `%fikaanalytics_playtime%` | All-time active playtime |
 | `%fikaanalytics_playtime_week%` | Active playtime this week |
-| `%fikaanalytics_rank_mob_kills_week%` | Weekly mob kill rank |
-| `%fikaanalytics_top_playtime_month_1_name%` | First player on the monthly playtime board |
+| `%fikaanalytics_stat_mob_kills_month%` | The player's mob kills this month |
+| `%fikaanalytics_rank_mob_kills_week%` | The player's rank by mob kills this week |
+| `%fikaanalytics_top_playtime_month_1_name%` | Name of the first player this month |
 
-The default refresh interval is 30 seconds. `...` means the snapshot is loading or stale. `-` means the entry is missing or the player has hidden their profile. If the raw token remains visible, check the spelling, installed expansion and allowed boards in `metrics.yml`. PlaceholderAPI does not run on Velocity.
+- Periods are `day`, `week`, `month`, `season` and `all`. Without one you get `all`.
+- The last part of a `top` placeholder is `name`, `value`, `raw` or `rank`.
+- Add `_seconds` to session or playtime, or `_raw` to a `stat`, for a plain number.
+- The built-in boards are `playtime`, `pvp_kills`, `deaths`, `mob_kills` and `blocks_broken`.
 
-### Import a custom number
+Values refresh every 30 seconds. `...` means that data is still loading. `-` means there is no value, or the player hid their profile. If the placeholder text itself stays visible, check its spelling and the `boards` and `windows` lists in `metrics.yml`. Placeholders do not work on Velocity.
 
-First verify that the source expansion returns a number. For example, with a compatible Jobs expansion, test `/papi parse me %jobsr_user_total_level%`. In `metrics.yml`, edit the existing `sources` block and replace `metrics: {}` with the nested mapping below.
+## Import numbers from other plugins
+
+You can record any placeholder that returns a number. First check it with `/papi parse me`. Then edit `sources` in `metrics.yml`:
 
 ```yaml
 sources:
@@ -45,14 +73,15 @@ sources:
       placeholder: "%jobsr_user_total_level%"
       type: gauge
       leaderboard: true
+    vanilla_kills:
+      placeholder: "%statistic_player_kills%"
+      type: counter
 ```
 
-Run `/fikaanalytics reload`. Keep a player online through a sampling cycle, 60 seconds by default, then wait for the next write. Look for `jobs_level` in **Metrics**. Marking a source eligible for a leaderboard does not publish it. For a cumulative source, use `type: counter`. The first reading sets a baseline after a join, restart or reload.
+Run `/fikaanalytics reload`, stay online for a minute, then look for `jobs_level` in **Metrics**. You can add up to 32 metrics.
 
-## Send alerts to Discord
+- A `counter` records increases only. The first reading after a join, restart or reload sets the starting point.
+- `leaderboard: true` offers the metric to leaderboards. It publishes nothing by itself.
+- A placeholder that takes longer than 5 ms three times in a row is turned off until the next reload. `/fikaanalytics status` names it.
 
-1. Create a webhook in a private Discord channel. Store its URL in `alerts.discord-webhook-url` in `config.yml`. Keep this URL out of screenshots and support requests.
-2. Set `alerts.enabled: true`. Keep `alerts.reports: [daily, weekly]` for both reports or use `[]` for alerts only. Set `alerts.report-hour` in the alert time zone. An empty `alerts.timezone` uses the server's configured time zone. Messages are in English unless you set `alerts.language: vi`.
-3. Run `/fikaanalytics reload` and check the `Alerts` line in `/fikaanalytics status`. The first start initializes the schedule without sending old reports.
-
-By default, TPS below 18 for 30 seconds opens an alert. A continuous minute of recovery closes it. Quiet hours such as `"23-7"` hold messages until 07:00. On a shared database, one node sends for the workspace. Use the same settings on all eligible senders. If Discord rejects a revoked webhook, replace the URL and reload.
+For Lands and ExcellentJobs, use [FikaIntegrations](../../integrations/setup/) instead. It also covers offline players. Plugin developers can send numbers through the [Java API](../../developers/data/).

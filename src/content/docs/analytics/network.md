@@ -1,54 +1,87 @@
 ---
 title: Connect a server network
-description: Share one database across game servers, add Velocity and reach the private dashboard through a proxy or Pterodactyl.
+description: Share one database across game servers and Velocity, and show every server in one dashboard.
 sidebar: { order: 2 }
 ---
 
-Use `mode: remote` when multiple servers write to one database. Each server runs the plugin and connects directly to SQL. Choose one stable game server for the dashboard. A Paper backend can also host FikaAdmin.
+With `mode: remote`, every server runs the plugin and writes directly to one shared database. One of them hosts the dashboard for all.
 
 ## Prepare the database
 
-Use PostgreSQL 17 or MySQL 8.4. Check the actual engine with `SELECT VERSION();`, especially on managed hosts. MariaDB and H2 are not supported in Remote mode.
+Use PostgreSQL 17 or MySQL 8.4. MariaDB does not work, and many hosting panels offer MariaDB under the name MySQL. Run `SELECT VERSION();` to check. H2 cannot be shared.
 
-Create a dedicated database and a user that can create and modify tables in it. Allow connections only from your servers. Budget up to four connections per node. Back up existing data before changing storage. Selecting a new database does not migrate your H2 history.
+Create an empty database and a user that may create tables in it. On PostgreSQL:
 
-## Configure every node
+```sql
+CREATE ROLE fika LOGIN PASSWORD 'database-password';
+CREATE DATABASE fika_analytics OWNER fika;
+```
 
-Install the JAR separately on every node. Never copy a running server's plugin folder to add another server. It contains an identity and private keys.
+On MySQL, replace `10.0.0.%` with the addresses of your game servers:
 
-Edit these fields in the existing `config.yml` on each node. The example uses a placeholder database hostname. Supply `storage.external.username` and `storage.external.password` privately on each server before starting it.
+```sql
+CREATE DATABASE fika_analytics CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'fika'@'10.0.0.%' IDENTIFIED BY 'database-password';
+GRANT ALL PRIVILEGES ON fika_analytics.* TO 'fika'@'10.0.0.%';
+```
+
+Each server opens up to four connections. The plugin creates its tables itself. It does not move existing H2 data into the new database.
+
+## Configure every server
+
+Install the JAR separately on each server. Never copy the plugin folder of a running server, because it holds that server's ID and private keys.
+
+Change these keys in each `config.yml`:
 
 ```yaml
 mode: remote
-workspace-id: default
+workspace-id: "default"
 server-id: ""
-timezone: UTC
+server-name: "Survival"
+timezone: "Europe/Paris"
 storage:
   dialect: postgresql
   external:
-    host: db.example.net
+    host: "db.example.net"
     port: 5432
-    database: fika_analytics
+    database: "fika_analytics"
+    username: "fika"
+    password: "database-password"
     tls: verify
 embedded-web:
   enabled: false
 ```
 
-- For MySQL, set `storage.dialect: mysql` and use the database port, normally `3306`.
-- Keep the same workspace ID, database and time zone on every node. Leaving `server-id` empty lets each node generate its own persistent ID.
-- Use `tls: verify` with a hostname and certificate trusted by Java. The default `auto` requires encryption outside loopback. Use `disable` only on loopback.
-- Set `embedded-web.enabled: true` on the dashboard host only. [Protect the dashboard](../setup/) before allowing anyone to reach it.
+| Key | Rule |
+| --- | --- |
+| `storage.dialect` | `postgresql` or `mysql`. MySQL normally uses port 3306. |
+| `workspace-id` | The same on every server. One database holds one workspace. |
+| `timezone` | The same on every server. It stays fixed once the database holds player activity. To change it before that, stop every server first. |
+| `server-id` | Leave it empty and each server picks its own ID in `server-id.txt`. If you set one, it must be unique. |
+| `storage.external.tls` | `auto` encrypts connections to other machines. `verify` also checks the certificate. `disable` works only for a database on the same machine. |
+| `embedded-web.enabled` | `true` on the dashboard server only. |
 
-Start the dashboard host first. For a pinned setup, copy its public key from `Network panel` in `/fikaanalytics status` to `network.host-key` on the other nodes before their first start. Otherwise each node trusts the first panel key it reads. Keep a private backup of the host's `network-host.key` and `network-nodes/` directory.
+Pick a stable Paper, Leaf or Folia server for the dashboard. FikaAdmin does not run on Velocity. [Set a password](../setup/) there before you let anyone reach it.
 
-## Verify routing and storage
+Start the dashboard server first, then the others. They connect to it through the database within about 10 seconds. You enter no pairing code.
 
-Run `/fikaserver status` on each backend and `/fikaproxy status` on Velocity. Check for distinct server IDs, matching workspaces and a healthy `Network` line. Join one backend and switch to another through Velocity. The proxy records a continuous network session. The game servers record their own visits and tick statistics. Do not add proxy and backend playtime together.
+## Check the network
 
-If the SQL driver is missing, the plugin downloads a checksum-verified driver from Maven Central to its `libraries/` directory. Check outbound HTTPS, file permissions and the storage error in `status`. During an outage the plugin retries and buffers up to 64 batches in memory. It does not switch to H2.
+Run `/fikaserver status` on each game server and `/fikaproxy status` on Velocity. Every server should show the same workspace, its own ID and a healthy `Network` line. Then switch servers through the proxy as a player.
 
-## Connect through HTTPS or Pterodactyl
+Velocity records one session for the whole visit. Each game server records its own part. Both are correct, so do not add proxy playtime to game server playtime.
 
-For a reverse proxy, set `embedded-web.public-url` to the exact HTTPS origin, for example `https://stats.example.net`. Serve the panel at the domain root and preserve the original `Host` header. A path such as `/stats` will not work. Keep the upstream port behind the proxy.
+If the database goes down, each server keeps up to 64 unwritten batches in memory and retries. It never falls back to H2.
 
-Inside a Pterodactyl container, `127.0.0.1` reaches only that container. To reach the panel from outside, reserve a separate allocation, set a password, set `embedded-web.port` to the allocated port and use `embedded-web.bind-host: "0.0.0.0"`. Restrict network access to the proxy or trusted hosts before restarting. Keep the public leaderboard on its own port, normally `8805`.
+## Lock the dashboard key
+
+By default, each server trusts the first dashboard key it finds in the database. To rule out a forged key, copy the key from the `Network panel` line of `/fikaanalytics status` on the dashboard server. Paste it into `network.host-key` on every other server before its first start.
+
+## Move the dashboard to another server
+
+1. Set `embedded-web.enabled: false` on the old server and stop it.
+2. Copy `network-host.key` and the `network-nodes/` folder from the old plugin folder to the new one. With FikaAdmin, also move `license-identity.key`.
+3. Leave the new server's own `network-node.key` in place.
+4. Set `embedded-web.enabled: true` on the new server and restart it.
+
+Keep a private backup of `network-host.key`. Without it, the other servers refuse commands from a new dashboard, although they keep recording statistics.

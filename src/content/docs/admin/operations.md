@@ -1,41 +1,66 @@
 ---
-title: Moderation and recovery
-description: Inspect player data, preview changes, connect optional data sources and resolve uncertain operations safely.
-sidebar: { order: 3 }
+title: Moderate players
+description: Warn, kick, freeze or teleport players, edit inventories, change LuckPerms nodes and read punishments.
+sidebar: { order: 4 }
 ---
 
-Select the target server before making a change. Check [staff permissions](../permissions/) if a control is unavailable. FikaAdmin keeps previews for 10 minutes. If the panel restarts or reports `plan_stale`, refresh the source and review a new preview.
+Choose the server at the top of the dashboard before you act. Every FikaAdmin page and player tab uses that server. If a button is missing, check [staff permissions](../permissions/).
 
-## Manage a player
+## Act on a player
 
-Open the player's profile and select **Moderation**. Check the UUID, server and current location. To warn, kick, freeze, unfreeze or teleport a player, choose the action and enter a reason. Verify the destination world is loaded before teleporting.
+1. Open **FikaAdmin** → **Online players** and select a player. Use **Find a player** for someone who is offline. The same tools are on the player's page under **Players**.
+2. On **Moderation**, choose **Warn**, **Kick**, **Freeze** or **Teleport**.
+3. Enter a reason of up to 256 characters and confirm.
 
-For an inventory change, choose the inventory or Ender Chest. Edit only the affected slots and compare their contents before and after in the preview. If the player moved an item, refresh the inventory before preparing another edit.
+The player must be online on the selected server.
 
-## Investigate block damage
+- **Warn** sends the player a red chat message that starts with `Staff warning:`. It is not stored in LiteBans or LibertyBans.
+- **Kick** disconnects the player and shows them the reason. Another plugin can cancel it.
+- **Freeze** stops the player from moving, teleporting, breaking, placing, interacting and dropping items. Chat and commands still work. It lasts across reconnects and restarts until you select **Unfreeze**.
+- **Teleport** needs a loaded world and X, Y and Z.
 
-The **CoreProtect** page requires CoreProtect with its API enabled at version 9 or later on the target server.
+FikaAdmin does not ban or mute. Use your punishment plugin for that.
 
-1. Search for block breaks or placements. Limit the search to a short time range and a player name or a radius.
-2. To undo damage, preview a rollback. To reapply changes, preview a restore. Both operate from the start time up to execution. Use a world with X, Z and a radius of 1 to 200 blocks for a local repair. Clear the Y filter.
-3. Inspect the matched actions and materials. Narrow the scope if the plan exceeds 20,000 rows. Confirm the exact row count only after reviewing it.
-4. Check the affected area in game and review **Audit log**.
+## Edit an inventory
 
-![A sample CoreProtect search with a time range and action filters.](../../../assets/coreprotect.png)
+The player must be online.
 
-## Review permissions and history
+1. Under **Items**, choose **Inventory** or **Ender chest** and select a slot.
+2. Change the item or quantity and select **Add to draft**, or select **Clear slot**. Changing the item removes its NBT data, such as its name and enchantments. Changing only the quantity keeps it.
+3. Enter a reason and select **Preview changes**. Compare both columns, then select **Apply**.
 
-- **LuckPerms** requires LuckPerms on the target server. Choose a user or group, inspect the server and world contexts, and check the expiry before applying a permission change.
-- For CoreProtect SQLite, leave the `coreprotect` database section disabled. The game server handles lookups.
-- For local MySQL or MariaDB reads, edit `plugins/FikaAdmin/sources.yml` on the dashboard host. Enable the relevant section, set the database and table prefix, use a dedicated account with only the necessary `SELECT` grants and keep `tls: verify-full`. Run `/fikaadmin reload` to validate, then restart the host to apply changes.
-- The `punishments` section reads LiteBans or LibertyBans history on the dashboard host. Choose `litebans` or `libertybans` and match the prefix to that plugin. A missing source means history is unavailable.
+If the player moved one of those items in the meantime, nothing changes. Refresh and prepare the edit again. Armor and offhand are read-only.
 
-## Resolve an uncertain result
+## Change LuckPerms nodes
 
-If a request times out, the action may have succeeded. Do not repeat it.
+Open **LuckPerms** and choose a group or player, or use the **Permissions** tab on a player. Add or remove nodes, with a server, world and expiry if needed. Enter a reason, preview the difference and apply it. FikaAdmin refuses the change if someone edited the same holder after your preview. You cannot promote or demote along tracks.
 
-1. Open **Audit log**, find the operation and review the target and changes. A pending operation must be at least three minutes old before reconciliation.
-2. With `admin.audit.reconcile`, choose **Ask the agent**, add a note and select **Confirm outcome**.
-3. If the result remains unknown, check the game or target logs. Only after verification, select **Applied** or **Not applied**, document the evidence and confirm. Reconciliation records the outcome without repeating the original action.
+## Show punishment history
 
-If you see `audit_unavailable`, check database connectivity and write access to the audit tables. FikaAdmin blocks new changes when it cannot record the request.
+FikaAdmin can read bans, mutes, warnings and kicks from LiteBans or LibertyBans. It shows them below the player's items and never reads IP columns. This works only for the dashboard server, and only if the punishment plugin stores its data in MySQL or MariaDB.
+
+1. Create a database user that can only `SELECT` from the punishment tables.
+2. Edit the existing `punishments` section in `plugins/FikaAdmin/sources.yml`.
+
+```yaml
+punishments:
+  enabled: true
+  plugin: litebans
+  host: 127.0.0.1
+  port: 3306
+  database: litebans
+  username: fika_admin_read
+  password: "your-password"
+  tls: disable
+  table-prefix: litebans_
+```
+
+3. Run `/fikaadmin reload` to check the file, then restart.
+
+For LibertyBans, set `plugin: libertybans` and `table-prefix: libertybans_`. `tls: disable` works only for a database on the same machine. For any other host, use `verify-full`, or `verify-ca` to skip the host name check. If the database uses your own CA, put a PKCS12 file in the same folder and set `trust-store`.
+
+## Previews expire
+
+A preview lasts 10 minutes and is lost when the dashboard server restarts. If the data changed after the preview, FikaAdmin asks for a new one instead of applying the old one.
+
+If a request ends without an answer, [settle it in the audit log](../audit/#resolve-an-uncertain-result) before you try again.

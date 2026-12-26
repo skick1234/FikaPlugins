@@ -43,8 +43,12 @@ h1, h2, h3 { letter-spacing: -.025em; text-wrap: balance; }
 .sl-markdown-content img { border-radius: .75rem; border: 1px solid var(--sl-color-gray-5); }
 .sl-markdown-content th { text-align: start; }
 .sl-markdown-content td { vertical-align: top; }
-.sl-markdown-content :is(td,th) { overflow-wrap: anywhere; }
+.sl-markdown-content :is(td, th, td code, th code) { overflow-wrap: anywhere; }
 .sl-markdown-content a { text-underline-offset: .18em; }
+.api-routes td:first-child code:first-child {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
 
 @media (max-width: 40rem) {
   .sl-markdown-content table {
@@ -55,7 +59,26 @@ h1, h2, h3 { letter-spacing: -.025em; text-wrap: balance; }
     line-height: 1.55;
   }
   .sl-markdown-content :is(td, th) { padding-inline: .4rem; }
-  .sl-markdown-content :is(td, li) code { overflow-wrap: anywhere; }
+  .sl-markdown-content li code { overflow-wrap: anywhere; }
+  .api-routes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .api-routes tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: .75rem;
+    margin: 0;
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+  }
+  .sl-markdown-content .api-routes td {
+    margin: 0;
+    padding: .1rem 0;
+    border: 0;
+  }
 }
 
 @media (min-width: 50rem) {

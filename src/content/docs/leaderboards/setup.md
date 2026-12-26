@@ -1,23 +1,16 @@
 ---
 title: Publish your first leaderboard
-description: Give players a public playtime leaderboard while keeping your FikaAnalytics dashboard private.
-sidebar:
-  order: 1
+description: Give players a public playtime ranking on its own port while the staff dashboard stays private.
+sidebar: { order: 1 }
 ---
 
-FikaLeaderboards comes with [FikaAnalytics](../../analytics/setup/). You can publish a board in Local or Remote mode without installing another JAR. Start with the built-in **Playtime** board and one game server.
+FikaLeaderboards is part of the [FikaAnalytics](../../analytics/setup/) JAR, so there is nothing else to install. It publishes nothing until you turn it on. After you publish a board, your website or bot can read it through the [public HTTP API](../../developers/leaderboards-api/).
 
-## Enable the public port
+## Turn on the public port
 
-Edit the existing sections in `plugins/FikaAnalytics/config.yml`. Keep your other settings. If you already grant staff write permissions, add `leaderboards.manage` to that list.
+Edit the existing section in `plugins/FikaAnalytics/config.yml`, then restart the server.
 
 ```yaml
-embedded-web:
-  enabled: true
-  bind-host: "127.0.0.1"
-  port: 8804
-  write-permissions: [leaderboards.manage]
-
 leaderboards:
   public-web:
     enabled: true
@@ -26,36 +19,54 @@ leaderboards:
     public-url: ""
 ```
 
-This example puts both services on the same machine. In Remote mode, set the write permission on the dashboard host and enable the public port on the node that serves the rankings.
+Run `/fikaanalytics status` and check the `Public leaderboards` line. If it says the port is in use, pick another one and restart.
 
-**Keep port 8804 private.** Anyone who can open the dashboard gets its configured write permissions. Set a strong `embedded-web.password` before granting access and use a private network or SSH tunnel. Only port 8805 serves the public site.
+On a network, any server that shares the database can host the public site. It does not have to be the dashboard server.
 
-Restart the server after changing `enabled`, `bind-host` or `port`. Run `/fikaanalytics status` and check **Public leaderboards**. If it reports a port conflict, choose an unused port and restart.
+:::caution
+Only port 8805 is meant for visitors. Keep the dashboard port 8804 private and protect it with a password.
+:::
 
-## Publish Playtime in Studio
+## Publish Playtime
 
-1. Open **Operations** > **Leaderboards** in the private dashboard and select **Appearance**.
-2. Turn on **Enable public site**, then select **Add server**. Use the game server's `server-id`. If that setting is empty, read `plugins/FikaAnalytics/server-id.txt` on the game server.
-3. Enter a display name and select **Save settings**. Only add servers whose data you intend to publish. The **All servers** scope combines this list and excludes Velocity proxy sessions.
-4. Under **Boards**, switch on **Playtime**. Leave the other boards hidden for now.
-5. Select **Refresh data**. Allow about a minute for the first results. A player needs some active playtime on the selected server to appear.
+1. On the dashboard server, set `embedded-web.password` and make sure `embedded-web.write-permissions` includes `leaderboards.manage` or `"*"`. Run `/fikaanalytics reload`. Sign in, select the game server and open **Leaderboards**.
+2. Under **Appearance**, enter a display name, turn on **Enable public site** and select **Save settings**.
+3. Under **Boards**, turn on **Playtime**.
+4. Select **Refresh data**. The first results take about a minute.
 
-![A sample public playtime leaderboard with a podium and monthly rankings.](../../../assets/playtime.png)
+Each server has its own public site, boards, seasons and share cards. Velocity cannot have one, because rankings use game server data.
 
-## Test before sharing
+![A public playtime leaderboard with sample players.](../../../assets/playtime.png)
 
-On the machine running the public service, open `http://127.0.0.1:8805/fika-leaderboards/boards/playtime` in a private browser window. From another machine, use a tunnel to port 8805. Check the displayed names and open a player profile to review the activity visitors can see.
+## Look at it before you share it
 
-To publish over HTTPS, point a dedicated hostname at your reverse proxy. Forward the entire origin to port 8805, preserve the original `Host` header and respect the server's cache headers. The page also needs assets and API routes outside the board path.
+On the server machine, open `http://127.0.0.1:8805/fika-leaderboards` in a private window. From elsewhere, use an SSH tunnel to port 8805. Check the names, then open a profile to see what visitors can read.
 
-Set `leaderboards.public-web.public-url` to the HTTPS origin alone, such as `https://top.example.net`, and run `/fikaanalytics reload`. Setting **Custom domain** in Studio does not configure DNS or TLS.
+## Open it to visitors
 
-| Page | Example path on your public hostname |
+1. Point a hostname such as `top.example.net` at your reverse proxy.
+2. Forward the whole hostname to port 8805 and keep the original `Host` header. With Caddy:
+
+   ```text
+   top.example.net {
+     reverse_proxy 127.0.0.1:8805
+   }
+   ```
+
+3. Set `leaderboards.public-web.public-url: "https://top.example.net"` and run `/fikaanalytics reload`. Link previews on Discord need this address for their images.
+4. Open the hostname from another network. You should see the ranking without a login.
+
+The server allows 20 requests per second for each address, with short bursts of up to 40. Leaderboard and profile pages count as well as API requests. Requests above the limit get error 429. Behind a proxy, all visitors share the proxy's address and therefore one limit. Set a lower limit per visitor in the proxy, so that one visitor cannot use it up.
+
+Without a proxy, set `bind-host: "0.0.0.0"` and open the port. The site then has no encryption. On Pterodactyl you need [one more allocation](../../analytics/access/#pterodactyl).
+
+| Page | Path |
 | --- | --- |
 | First visible board | `/fika-leaderboards` |
-| Playtime | `/fika-leaderboards/boards/playtime` |
-| Public player profile | `/fika-leaderboards/players/Alex` |
+| One board | `/fika-leaderboards/boards/playtime` |
+| Player profile | `/fika-leaderboards/players/Alex` |
+| The site of one server on a network | Add `?serverId=<server ID>` |
 
-Select **Open public site** in Studio or visit the public hostname from outside your network. A visitor should see the rankings without a dashboard login. If you get HTTP 421, compare the forwarded `Host` header with `public-url`.
+If visitors get error 421, the `Host` header does not match `public-url`.
 
-To take a board down, turn it off under **Boards**. To hide all boards at once, clear **Enable public site** and save. See [ranking rules and privacy](../customization/) before publishing additional stats.
+To take one board down, turn it off under **Boards**. To close the whole site, turn off **Enable public site** and save.
